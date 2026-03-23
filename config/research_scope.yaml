@@ -1,0 +1,175 @@
+﻿language: zh-CN
+report_style: alpha_priority
+report_title: 2025-2026 宏观、行业与个股投研包
+as_of_date: 2026-03-23
+stock_universe: cross_market_leaders
+industry_trend_method: local_currency_median_index
+
+paths:
+  prices_daily: data/raw/prices_daily.csv
+  returns_daily: data/raw/returns_daily.csv
+  ticker_metadata: data/raw/ticker_metadata.csv
+  chart_dir: output/charts
+  chart_summary: data/processed/chart_summary.csv
+  fundamentals: data/curated/fundamentals.csv
+  references: data/curated/references.csv
+  income_trends_detail: data/processed/income_trends_detail.csv
+  income_trends_sector_index: data/processed/income_trends_sector_index.csv
+  report: report.md
+  ppt_outline: ppt_outline.md
+  podcast: podcast_3min.md
+
+data:
+  start_date: 2023-01-01
+  periods:
+    - 1y
+    - 3y
+  price_field: Adj Close
+  benchmark_fallbacks:
+    HSTECH.HK:
+      - 3033.HK
+    000688.SS:
+      - 588000.SS
+    SOXX:
+      - SMH
+    KWEB:
+      - CQQQ
+    LIT:
+      - KARS
+
+macro:
+  rates_fx:
+    - ticker: ^TNX
+      label: 美国10年期国债收益率
+    - ticker: ^FVX
+      label: 美国5年期国债收益率
+    - ticker: TLT
+      label: 美国长久期国债ETF
+    - ticker: CNY=X
+      label: 美元兑在岸人民币
+    - ticker: CNH=X
+      label: 美元兑离岸人民币
+    - ticker: HKD=X
+      label: 美元兑港元
+  equity_indices:
+    - ticker: ^HSI
+      label: 恒生指数
+    - ticker: HSTECH.HK
+      label: 恒生科技指数
+    - ticker: ^GSPC
+      label: 标普500
+    - ticker: ^NDX
+      label: 纳斯达克100
+    - ticker: 000300.SS
+      label: 沪深300
+    - ticker: 000688.SS
+      label: 科创50
+
+sectors:
+  - key: ai_semis
+    name: AI算力/半导体
+    benchmark:
+      ticker: SOXX
+      label: iShares Semiconductor ETF
+    cross_check:
+      ticker: 000688.SS
+      label: 科创50
+    alpha_rank: 1
+    core_stocks:
+      - ticker: NVDA
+        name: NVIDIA
+        market: US
+      - ticker: TSM
+        name: 台积电
+        market: US
+      - ticker: 0981.HK
+        name: 中芯国际
+        market: HK
+    sample_stocks:
+      - ticker: NVDA
+        name: NVIDIA
+      - ticker: AMD
+        name: AMD
+      - ticker: AVGO
+        name: Broadcom
+      - ticker: ASML
+        name: ASML
+      - ticker: TSM
+        name: 台积电
+      - ticker: 0981.HK
+        name: 中芯国际
+      - ticker: 1347.HK
+        name: 华虹半导体
+      - ticker: 688981.SS
+        name: 中芯国际A
+  - key: china_internet_ai
+    name: 中国互联网平台与AI应用
+    benchmark:
+      ticker: KWEB
+      label: KraneShares CSI China Internet ETF
+    cross_check:
+      ticker: HSTECH.HK
+      label: 恒生科技指数
+    alpha_rank: 2
+    core_stocks:
+      - ticker: 0700.HK
+        name: 腾讯控股
+        market: HK
+      - ticker: 9988.HK
+        name: 阿里巴巴
+        market: HK
+      - ticker: META
+        name: Meta Platforms
+        market: US
+    sample_stocks:
+      - ticker: 0700.HK
+        name: 腾讯控股
+      - ticker: 9988.HK
+        name: 阿里巴巴
+      - ticker: META
+        name: Meta Platforms
+      - ticker: BIDU
+        name: 百度
+      - ticker: GOOGL
+        name: Alphabet
+      - ticker: PDD
+        name: 拼多多
+  - key: new_energy_storage
+    name: 新能源车与储能
+    benchmark:
+      ticker: LIT
+      label: Global X Lithium & Battery Tech ETF
+    cross_check:
+      ticker: KARS
+      label: KraneShares Electric Vehicles and Future Mobility ETF
+    alpha_rank: 3
+    core_stocks:
+      - ticker: 300750.SZ
+        name: 宁德时代
+        market: CN
+      - ticker: 1211.HK
+        name: 比亚迪股份
+        market: HK
+      - ticker: TSLA
+        name: 特斯拉
+        market: US
+    sample_stocks:
+      - ticker: 300750.SZ
+        name: 宁德时代
+      - ticker: 1211.HK
+        name: 比亚迪股份
+      - ticker: TSLA
+        name: 特斯拉
+      - ticker: 300274.SZ
+        name: 阳光电源
+      - ticker: 300014.SZ
+        name: 亿纬锂能
+      - ticker: FSLR
+        name: First Solar
+
+chart_windows:
+  normalized_periods:
+    - 1y
+    - 3y
+  rolling_vol_window: 60
+  correlation_window: 252

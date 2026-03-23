@@ -1,0 +1,37 @@
+﻿requested_ticker,actual_ticker,label,group,is_fallback
+^TNX,^TNX,美国10年期国债收益率,macro_rates_fx,False
+^FVX,^FVX,美国5年期国债收益率,macro_rates_fx,False
+TLT,TLT,美国长久期国债ETF,macro_rates_fx,False
+CNY=X,CNY=X,美元兑在岸人民币,macro_rates_fx,False
+CNH=X,CNH=X,美元兑离岸人民币,macro_rates_fx,False
+HKD=X,HKD=X,美元兑港元,macro_rates_fx,False
+^HSI,^HSI,恒生指数,macro_equity_indices,False
+HSTECH.HK,HSTECH.HK,恒生科技指数,china_internet_ai_cross_check,False
+^GSPC,^GSPC,标普500,macro_equity_indices,False
+^NDX,^NDX,纳斯达克100,macro_equity_indices,False
+000300.SS,000300.SS,沪深300,macro_equity_indices,False
+000688.SS,000688.SS,科创50,ai_semis_cross_check,False
+SOXX,SOXX,iShares Semiconductor ETF,ai_semis_benchmark,False
+NVDA,NVDA,NVIDIA,ai_semis_sample,False
+TSM,TSM,台积电,ai_semis_sample,False
+0981.HK,0981.HK,中芯国际,ai_semis_sample,False
+AMD,AMD,AMD,ai_semis_sample,False
+AVGO,AVGO,Broadcom,ai_semis_sample,False
+ASML,ASML,ASML,ai_semis_sample,False
+1347.HK,1347.HK,华虹半导体,ai_semis_sample,False
+688981.SS,688981.SS,中芯国际A,ai_semis_sample,False
+KWEB,KWEB,KraneShares CSI China Internet ETF,china_internet_ai_benchmark,False
+0700.HK,0700.HK,腾讯控股,china_internet_ai_sample,False
+9988.HK,9988.HK,阿里巴巴,china_internet_ai_sample,False
+META,META,Meta Platforms,china_internet_ai_sample,False
+BIDU,BIDU,百度,china_internet_ai_sample,False
+GOOGL,GOOGL,Alphabet,china_internet_ai_sample,False
+PDD,PDD,拼多多,china_internet_ai_sample,False
+LIT,LIT,Global X Lithium & Battery Tech ETF,new_energy_storage_benchmark,False
+KARS,KARS,KraneShares Electric Vehicles and Future Mobility ETF,new_energy_storage_cross_check,False
+300750.SZ,300750.SZ,宁德时代,new_energy_storage_sample,False
+1211.HK,1211.HK,比亚迪股份,new_energy_storage_sample,False
+TSLA,TSLA,特斯拉,new_energy_storage_sample,False
+300274.SZ,300274.SZ,阳光电源,new_energy_storage_sample,False
+300014.SZ,300014.SZ,亿纬锂能,new_energy_storage_sample,False
+FSLR,FSLR,First Solar,new_energy_storage_sample,False

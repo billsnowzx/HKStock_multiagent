@@ -1,0 +1,22 @@
+section,entity,source_type,title,url,accessed_on,use
+macro,Federal Reserve,official_policy,2025 FOMC Press Releases,https://www.federalreserve.gov/newsevents/pressreleases/2025-press-fomc.htm,2026-03-23,用于判断2025年末至2026年初美国利率路径
+macro,HKMA,official_policy,HKMA's Response to US Fed's Interest Rate Decision (2026-01-29),https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/01/20260129-3/,2026-03-23,用于判断联系汇率下香港利率与美元联动
+macro,ECB,official_policy,ECB Macroeconomic Projections (December 2025),https://www.ecb.europa.eu/press/projections/html/index.en.html,2026-03-23,用于判断欧元区2026增长与通胀回落
+macro,PBOC,official_policy,2025年货币政策执行报告,https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/f5c4690f2cbd40918bf24c2d39ac58af/index.html,2026-03-23,用于判断中国货币政策取向与人民币环境
+macro,PBOC,official_data,2025年前三季度金融统计数据报告,https://www.pbc.gov.cn/goutongjiaoliu/113456/113469/5868082/index.html,2026-03-23,用于引用社融与M2增速
+macro,HKMA,official_data,Exchange Fund Position at end-December 2025,https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/01/20260128-3/,2026-03-23,用于观察香港资金面与外汇基金表现
+macro,IMF,multilateral,Transcript of World Economic Outlook Update January 2025,https://www.imf.org/en/news/articles/2025/01/17/tr011725-january-2025-world-economic-outlook-update,2026-03-23,用于全球增长和风险偏好背景
+macro,SSE,exchange,Net Profit Increased by 4.5% Year-on-Year in the First Three Quarters,https://english.sse.com.cn/news/newsrelease/digest/c/c_20251110_10797673.shtml,2026-03-23,用于A股盈利修复背景
+industry,TechInsights,secondary_research,McClean Report February 2026: Regional Semiconductor Outlook,https://www.techinsights.com/blog/mcclean-report-february-2026-regional-semiconductor-outlook,2026-03-23,用于半导体行业外部景气补充
+company,NVIDIA,official_earnings,NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2026,https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Fourth-Quarter-and-Fiscal-2026/default.aspx,2026-03-23,用于AI芯片龙头收入利润和毛利率表述
+company,TSMC,official_earnings,TSMC Financial Reports,https://investor.tsmc.com/english/financial-reports,2026-03-23,用于台积电年度和季度财务趋势
+company,SMIC,official_earnings,SMIC Financial Summary,https://www.smics.com/en/site/company_financialSummary?mod=article_inline,2026-03-23,用于中芯国际财务趋势与国产替代表述
+company,Hua Hong,exchange,Hua Hong Semiconductor 2024 Fourth Quarter Results,https://www1.hkexnews.hk/search/titlesearch.xhtml?category=0&market=SEHK&stockId=112822,2026-03-23,用于华虹半导体行业样本补充
+company,Tencent,official_earnings,Tencent Quarterly Results,https://www.tencent.com/en-us/investors/quarter-result.html,2026-03-23,用于腾讯最新公开季度结果与经营指标
+company,Alibaba,official_earnings,Alibaba Quarterly Results and Financial Reports,https://home.alibabagroup.com/en-US/ir-financial-reports-quarterly-results,2026-03-23,用于阿里巴巴年度与季度表现
+company,Meta,official_earnings,Meta Reports Third Quarter 2025 Results,https://investor.atmeta.com/investor-news/press-release-details/2025/Meta-Reports-Third-Quarter-2025-Results/default.aspx,2026-03-23,用于Meta广告与AI投入表述
+company,Alphabet,official_earnings,Alphabet Announces Third Quarter 2025 Results,https://abc.xyz/investor/news/news-details/2025/Alphabet-Announces-Third-Quarter-2025-Results-2025-mIRgD3AI4A/default.aspx,2026-03-23,用于互联网平台AI资本开支补充
+company,CATL,official_earnings,2025 Annual Report Highlights,https://www.catl.com/en/news/6773.html,2026-03-23,用于宁德时代收入利润和储能逻辑
+company,BYD,official_earnings,2024 Annual Report on HKEX,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032401124_c.pdf,2026-03-23,用于比亚迪年报指标
+company,Tesla,official_earnings,2025 Form 10-K,https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm,2026-03-23,用于特斯拉汽车与储能拆分逻辑
+company,Sungrow,official_earnings,2024 Annual Report,https://static.cninfo.com.cn/finalpage/2025-04-26/1223308299.PDF,2026-03-23,用于阳光电源储能景气与盈利能力

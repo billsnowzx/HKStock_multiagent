@@ -1,0 +1,160 @@
+2026-03-23 21:37:10,400 INFO Downloading 36 unique tickers
+2026-03-23 21:37:15,424 WARNING Ticker CNH=X returned empty data
+2026-03-23 21:37:15,425 ERROR No data for CNH=X
+2026-03-23 21:37:31,644 INFO Saved price outputs through 2026-03-23
+2026-03-23 21:40:15,036 INFO Downloading 36 unique tickers
+2026-03-23 21:40:16,795 WARNING Ticker ^TNX returned empty data
+2026-03-23 21:40:16,800 ERROR No data for ^TNX
+2026-03-23 21:40:16,808 WARNING Ticker ^FVX returned empty data
+2026-03-23 21:40:16,809 ERROR No data for ^FVX
+2026-03-23 21:40:16,832 WARNING Ticker TLT returned empty data
+2026-03-23 21:40:16,833 ERROR No data for TLT
+2026-03-23 21:40:16,846 WARNING Ticker CNY=X returned empty data
+2026-03-23 21:40:16,847 ERROR No data for CNY=X
+2026-03-23 21:40:16,853 WARNING Ticker CNH=X returned empty data
+2026-03-23 21:40:16,854 ERROR No data for CNH=X
+2026-03-23 21:40:16,861 WARNING Ticker HKD=X returned empty data
+2026-03-23 21:40:16,862 ERROR No data for HKD=X
+2026-03-23 21:40:16,880 WARNING Ticker ^HSI returned empty data
+2026-03-23 21:40:16,881 ERROR No data for ^HSI
+2026-03-23 21:40:16,896 WARNING Ticker HSTECH.HK returned empty data
+2026-03-23 21:40:16,929 WARNING Ticker 3033.HK failed with Failed to perform, curl: (7) Failed to connect to query1.finance.yahoo.com port 443 after 4 ms: Could not connect to server. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-03-23 21:40:16,931 ERROR No data for HSTECH.HK
+2026-03-23 21:40:16,946 WARNING Ticker ^GSPC returned empty data
+2026-03-23 21:40:16,947 ERROR No data for ^GSPC
+2026-03-23 21:40:16,964 WARNING Ticker ^NDX returned empty data
+2026-03-23 21:40:16,966 ERROR No data for ^NDX
+2026-03-23 21:40:16,978 WARNING Ticker 000300.SS returned empty data
+2026-03-23 21:40:16,979 ERROR No data for 000300.SS
+2026-03-23 21:40:17,006 WARNING Ticker 000688.SS returned empty data
+2026-03-23 21:40:17,015 WARNING Ticker 588000.SS failed with Failed to perform, curl: (7) Failed to connect to query1.finance.yahoo.com port 443 after 1 ms: Could not connect to server. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-03-23 21:40:17,016 ERROR No data for 000688.SS
+2026-03-23 21:40:17,029 WARNING Ticker SOXX returned empty data
+2026-03-23 21:40:17,048 WARNING Ticker SMH returned empty data
+2026-03-23 21:40:17,049 ERROR No data for SOXX
+2026-03-23 21:40:17,072 WARNING Ticker NVDA returned empty data
+2026-03-23 21:40:17,074 ERROR No data for NVDA
+2026-03-23 21:40:17,081 WARNING Ticker TSM returned empty data
+2026-03-23 21:40:17,082 ERROR No data for TSM
+2026-03-23 21:40:17,092 WARNING Ticker 0981.HK returned empty data
+2026-03-23 21:40:17,095 ERROR No data for 0981.HK
+2026-03-23 21:40:17,101 WARNING Ticker AMD returned empty data
+2026-03-23 21:40:17,104 ERROR No data for AMD
+2026-03-23 21:40:17,112 WARNING Ticker AVGO returned empty data
+2026-03-23 21:40:17,113 ERROR No data for AVGO
+2026-03-23 21:40:17,131 WARNING Ticker ASML returned empty data
+2026-03-23 21:40:17,132 ERROR No data for ASML
+2026-03-23 21:40:17,149 WARNING Ticker 1347.HK returned empty data
+2026-03-23 21:40:17,150 ERROR No data for 1347.HK
+2026-03-23 21:40:17,167 WARNING Ticker 688981.SS returned empty data
+2026-03-23 21:40:17,169 ERROR No data for 688981.SS
+2026-03-23 21:40:17,180 WARNING Ticker KWEB returned empty data
+2026-03-23 21:40:17,189 WARNING Ticker CQQQ returned empty data
+2026-03-23 21:40:17,190 ERROR No data for KWEB
+2026-03-23 21:40:17,196 WARNING Ticker 0700.HK returned empty data
+2026-03-23 21:40:17,197 ERROR No data for 0700.HK
+2026-03-23 21:40:17,224 WARNING Ticker 9988.HK returned empty data
+2026-03-23 21:40:17,225 ERROR No data for 9988.HK
+2026-03-23 21:40:17,231 WARNING Ticker META returned empty data
+2026-03-23 21:40:17,232 ERROR No data for META
+2026-03-23 21:40:17,241 WARNING Ticker BIDU returned empty data
+2026-03-23 21:40:17,244 ERROR No data for BIDU
+2026-03-23 21:40:17,249 WARNING Ticker GOOGL returned empty data
+2026-03-23 21:40:17,250 ERROR No data for GOOGL
+2026-03-23 21:40:17,259 WARNING Ticker PDD returned empty data
+2026-03-23 21:40:17,260 ERROR No data for PDD
+2026-03-23 21:40:17,265 WARNING Ticker LIT returned empty data
+2026-03-23 21:40:17,271 WARNING Ticker KARS returned empty data
+2026-03-23 21:40:17,272 ERROR No data for LIT
+2026-03-23 21:40:17,277 WARNING Ticker KARS returned empty data
+2026-03-23 21:40:17,278 ERROR No data for KARS
+2026-03-23 21:40:17,282 WARNING Ticker 300750.SZ returned empty data
+2026-03-23 21:40:17,282 ERROR No data for 300750.SZ
+2026-03-23 21:40:17,290 WARNING Ticker 1211.HK returned empty data
+2026-03-23 21:40:17,291 ERROR No data for 1211.HK
+2026-03-23 21:40:17,299 WARNING Ticker TSLA returned empty data
+2026-03-23 21:40:17,300 ERROR No data for TSLA
+2026-03-23 21:40:17,309 WARNING Ticker 300274.SZ returned empty data
+2026-03-23 21:40:17,310 ERROR No data for 300274.SZ
+2026-03-23 21:40:17,325 WARNING Ticker 300014.SZ returned empty data
+2026-03-23 21:40:17,326 ERROR No data for 300014.SZ
+2026-03-23 21:40:17,337 WARNING Ticker FSLR returned empty data
+2026-03-23 21:40:17,338 ERROR No data for FSLR
+2026-03-23 21:40:26,655 INFO Downloading 36 unique tickers
+2026-03-23 21:40:27,143 WARNING Ticker ^TNX returned empty data
+2026-03-23 21:40:27,145 ERROR No data for ^TNX
+2026-03-23 21:40:27,169 WARNING Ticker ^FVX returned empty data
+2026-03-23 21:40:27,170 ERROR No data for ^FVX
+2026-03-23 21:40:27,206 WARNING Ticker TLT returned empty data
+2026-03-23 21:40:27,207 ERROR No data for TLT
+2026-03-23 21:40:27,252 WARNING Ticker CNY=X returned empty data
+2026-03-23 21:40:27,253 ERROR No data for CNY=X
+2026-03-23 21:40:27,318 WARNING Ticker CNH=X returned empty data
+2026-03-23 21:40:27,318 ERROR No data for CNH=X
+2026-03-23 21:40:27,362 WARNING Ticker HKD=X returned empty data
+2026-03-23 21:40:27,363 ERROR No data for HKD=X
+2026-03-23 21:40:27,419 WARNING Ticker ^HSI returned empty data
+2026-03-23 21:40:27,419 ERROR No data for ^HSI
+2026-03-23 21:40:27,445 WARNING Ticker HSTECH.HK returned empty data
+2026-03-23 21:40:27,502 WARNING Ticker 3033.HK failed with Failed to perform, curl: (7) Failed to connect to query1.finance.yahoo.com port 443 after 22 ms: Could not connect to server. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-03-23 21:40:27,503 ERROR No data for HSTECH.HK
+2026-03-23 21:40:27,538 WARNING Ticker ^GSPC returned empty data
+2026-03-23 21:40:27,539 ERROR No data for ^GSPC
+2026-03-23 21:40:27,585 WARNING Ticker ^NDX returned empty data
+2026-03-23 21:40:27,585 ERROR No data for ^NDX
+2026-03-23 21:40:27,601 WARNING Ticker 000300.SS returned empty data
+2026-03-23 21:40:27,602 ERROR No data for 000300.SS
+2026-03-23 21:40:27,620 WARNING Ticker 000688.SS returned empty data
+2026-03-23 21:40:27,727 WARNING Ticker 588000.SS failed with Failed to perform, curl: (7) Failed to connect to query1.finance.yahoo.com port 443 after 51 ms: Could not connect to server. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-03-23 21:40:27,728 ERROR No data for 000688.SS
+2026-03-23 21:40:27,781 WARNING Ticker SOXX returned empty data
+2026-03-23 21:40:27,827 WARNING Ticker SMH returned empty data
+2026-03-23 21:40:27,827 ERROR No data for SOXX
+2026-03-23 21:40:27,856 WARNING Ticker NVDA returned empty data
+2026-03-23 21:40:27,857 ERROR No data for NVDA
+2026-03-23 21:40:27,863 WARNING Ticker TSM returned empty data
+2026-03-23 21:40:27,863 ERROR No data for TSM
+2026-03-23 21:40:27,918 WARNING Ticker 0981.HK returned empty data
+2026-03-23 21:40:27,920 ERROR No data for 0981.HK
+2026-03-23 21:40:27,934 WARNING Ticker AMD returned empty data
+2026-03-23 21:40:27,935 ERROR No data for AMD
+2026-03-23 21:40:27,948 WARNING Ticker AVGO returned empty data
+2026-03-23 21:40:27,949 ERROR No data for AVGO
+2026-03-23 21:40:27,972 WARNING Ticker ASML returned empty data
+2026-03-23 21:40:27,972 ERROR No data for ASML
+2026-03-23 21:40:27,996 WARNING Ticker 1347.HK returned empty data
+2026-03-23 21:40:27,996 ERROR No data for 1347.HK
+2026-03-23 21:40:28,020 WARNING Ticker 688981.SS returned empty data
+2026-03-23 21:40:28,021 ERROR No data for 688981.SS
+2026-03-23 21:40:28,088 WARNING Ticker KWEB returned empty data
+2026-03-23 21:40:28,102 WARNING Ticker CQQQ returned empty data
+2026-03-23 21:40:28,102 ERROR No data for KWEB
+2026-03-23 21:40:28,167 WARNING Ticker 0700.HK returned empty data
+2026-03-23 21:40:28,168 ERROR No data for 0700.HK
+2026-03-23 21:40:28,181 WARNING Ticker 9988.HK returned empty data
+2026-03-23 21:40:28,182 ERROR No data for 9988.HK
+2026-03-23 21:40:28,205 WARNING Ticker META returned empty data
+2026-03-23 21:40:28,205 ERROR No data for META
+2026-03-23 21:40:28,250 WARNING Ticker BIDU returned empty data
+2026-03-23 21:40:28,252 ERROR No data for BIDU
+2026-03-23 21:40:28,297 WARNING Ticker GOOGL returned empty data
+2026-03-23 21:40:28,297 ERROR No data for GOOGL
+2026-03-23 21:40:28,360 WARNING Ticker PDD returned empty data
+2026-03-23 21:40:28,360 ERROR No data for PDD
+2026-03-23 21:40:28,387 WARNING Ticker LIT returned empty data
+2026-03-23 21:40:28,402 WARNING Ticker KARS returned empty data
+2026-03-23 21:40:28,403 ERROR No data for LIT
+2026-03-23 21:40:28,436 WARNING Ticker KARS returned empty data
+2026-03-23 21:40:28,436 ERROR No data for KARS
+2026-03-23 21:40:28,472 WARNING Ticker 300750.SZ returned empty data
+2026-03-23 21:40:28,473 ERROR No data for 300750.SZ
+2026-03-23 21:40:28,476 WARNING Ticker 1211.HK returned empty data
+2026-03-23 21:40:28,476 ERROR No data for 1211.HK
+2026-03-23 21:40:28,541 WARNING Ticker TSLA returned empty data
+2026-03-23 21:40:28,542 ERROR No data for TSLA
+2026-03-23 21:40:28,605 WARNING Ticker 300274.SZ returned empty data
+2026-03-23 21:40:28,605 ERROR No data for 300274.SZ
+2026-03-23 21:40:28,660 WARNING Ticker 300014.SZ returned empty data
+2026-03-23 21:40:28,660 ERROR No data for 300014.SZ
+2026-03-23 21:40:28,727 WARNING Ticker FSLR returned empty data
+2026-03-23 21:40:28,727 ERROR No data for FSLR
