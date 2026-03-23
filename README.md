@@ -2,6 +2,10 @@
 
 This repository contains a Chinese research package for a Hong Kong-focused small and mid-cap financial / quant team.
 
+## Project Brief
+
+- [Original task and implementation plan](docs/original_task_and_plan.md)
+
 ## Deliverables
 
 - `report.md` - macro, sector, and stock research report
