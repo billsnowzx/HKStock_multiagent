@@ -5,6 +5,7 @@ This repository contains a Chinese research package for a Hong Kong-focused smal
 ## Project Brief
 
 - [Original task and implementation plan](docs/original_task_and_plan.md)
+- [Latest release bundle](deliveries/2026-04-15_2206/RELEASE.md)
 
 ## Deliverables
 
