@@ -1,6 +1,6 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
-import argparse
+import csv
 import json
 import logging
 from dataclasses import dataclass
@@ -13,7 +13,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CONFIG = ROOT / "config" / "research_scope.yaml"
+CONFIG_PATH = ROOT / "config" / "research_scope.yaml"
 
 
 @dataclass(frozen=True)
@@ -24,8 +24,7 @@ class Instrument:
 
 
 def load_config(path: Path) -> dict:
-    with path.open("r", encoding="utf-8") as handle:
-        return yaml.safe_load(handle)
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
 def ensure_dirs() -> None:
@@ -44,10 +43,7 @@ def configure_logging() -> logging.Logger:
     logger.handlers.clear()
 
     formatter = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
-    file_handler = logging.FileHandler(
-        ROOT / "outputs" / "logs" / "fetch_price_data.log",
-        encoding="utf-8",
-    )
+    file_handler = logging.FileHandler(ROOT / "outputs" / "logs" / "fetch_price_data.log", encoding="utf-8")
     file_handler.setFormatter(formatter)
     logger.addHandler(file_handler)
 
@@ -59,7 +55,6 @@ def configure_logging() -> logging.Logger:
 
 def collect_instruments(config: dict) -> list[Instrument]:
     instruments: list[Instrument] = []
-
     for item in config["macro"]["rates_fx"]:
         instruments.append(Instrument(item["ticker"], item["label"], "macro_rates_fx"))
     for item in config["macro"]["equity_indices"]:
@@ -73,11 +68,20 @@ def collect_instruments(config: dict) -> list[Instrument]:
             instruments.append(Instrument(stock["ticker"], stock["name"], f"{sector['key']}_core"))
         for stock in sector["sample_stocks"]:
             instruments.append(Instrument(stock["ticker"], stock["name"], f"{sector['key']}_sample"))
-
     deduped: dict[str, Instrument] = {}
     for instrument in instruments:
         deduped[instrument.ticker] = instrument
     return list(deduped.values())
+
+
+def load_existing_prices() -> pd.DataFrame | None:
+    path = ROOT / "data" / "raw" / "prices_daily.csv"
+    if not path.exists():
+        return None
+    frame = pd.read_csv(path, parse_dates=["Date"])
+    if frame.empty:
+        return None
+    return frame.set_index("Date").sort_index()
 
 
 def download_single(ticker: str, start_date: str, price_field: str) -> pd.DataFrame:
@@ -90,16 +94,12 @@ def download_single(ticker: str, start_date: str, price_field: str) -> pd.DataFr
     return data
 
 
-def download_with_fallbacks(ticker: str, config: dict, logger: logging.Logger) -> tuple[str, pd.DataFrame]:
+def download_latest(ticker: str, config: dict, logger: logging.Logger, start_date: str) -> tuple[str, pd.DataFrame]:
     fallback_map = config["data"].get("benchmark_fallbacks", {})
     candidates = [ticker] + fallback_map.get(ticker, [])
     for candidate in candidates:
         try:
-            data = download_single(
-                ticker=candidate,
-                start_date=config["data"]["start_date"],
-                price_field=config["data"]["price_field"],
-            )
+            data = download_single(candidate, start_date=start_date, price_field=config["data"]["price_field"])
         except Exception as exc:
             logger.warning("Ticker %s failed with %s", candidate, exc)
             continue
@@ -121,11 +121,7 @@ def validate_periods(series: pd.Series, periods: Iterable[str]) -> dict[str, boo
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
-    args = parser.parse_args()
-
-    config = load_config(Path(args.config))
+    config = load_config(CONFIG_PATH)
     logger = configure_logging()
 
     cache_dir = ROOT / ".cache" / "yfinance"
@@ -133,14 +129,18 @@ def main() -> None:
     yf.set_tz_cache_location(str(cache_dir))
 
     instruments = collect_instruments(config)
+    existing = load_existing_prices()
     frames: list[pd.DataFrame] = []
     metadata_rows: list[dict] = []
     validation_rows: list[dict] = []
 
     logger.info("Downloading %s unique tickers", len(instruments))
 
+    last_date = existing.index.max() if existing is not None else None
+    start_date = (last_date + pd.Timedelta(days=1)).strftime("%Y-%m-%d") if last_date is not None else config["data"]["start_date"]
+
     for instrument in instruments:
-        actual_ticker, data = download_with_fallbacks(instrument.ticker, config, logger)
+        actual_ticker, data = download_latest(instrument.ticker, config, logger, start_date=start_date)
         metadata_rows.append(
             {
                 "requested_ticker": instrument.ticker,
@@ -150,7 +150,19 @@ def main() -> None:
                 "is_fallback": actual_ticker != instrument.ticker,
             }
         )
-        if data.empty:
+
+        if existing is not None and instrument.ticker in existing.columns:
+            base = existing[[instrument.ticker]].rename(columns={instrument.ticker: "close"})
+        else:
+            base = pd.DataFrame(columns=["close"])
+
+        if not data.empty:
+            merged = pd.concat([base, data], axis=0)
+            merged = merged[~merged.index.duplicated(keep="last")].sort_index()
+        else:
+            merged = base
+
+        if merged.empty:
             logger.error("No data for %s", instrument.ticker)
             validation_rows.append(
                 {
@@ -164,7 +176,7 @@ def main() -> None:
             )
             continue
 
-        renamed = data.rename(columns={"close": instrument.ticker})
+        renamed = merged.rename(columns={"close": instrument.ticker})
         frames.append(renamed)
         period_checks = validate_periods(renamed[instrument.ticker], config["data"]["periods"])
         validation_rows.append(
@@ -185,17 +197,9 @@ def main() -> None:
 
     prices.to_csv(ROOT / "data" / "raw" / "prices_daily.csv", encoding="utf-8-sig")
     returns.to_csv(ROOT / "data" / "raw" / "returns_daily.csv", encoding="utf-8-sig")
-    pd.DataFrame(metadata_rows).to_csv(
-        ROOT / "data" / "raw" / "ticker_metadata.csv",
-        index=False,
-        encoding="utf-8-sig",
-    )
+    pd.DataFrame(metadata_rows).to_csv(ROOT / "data" / "raw" / "ticker_metadata.csv", index=False, encoding="utf-8-sig")
     validation_df = pd.DataFrame(validation_rows)
-    validation_df.to_csv(
-        ROOT / "outputs" / "tables" / "price_validation.csv",
-        index=False,
-        encoding="utf-8-sig",
-    )
+    validation_df.to_csv(ROOT / "outputs" / "tables" / "price_validation.csv", index=False, encoding="utf-8-sig")
     summary = {
         "rows": int(prices.shape[0]),
         "columns": int(prices.shape[1]),
@@ -203,10 +207,7 @@ def main() -> None:
         "max_date": prices.index.max().strftime("%Y-%m-%d"),
         "missing_tickers": validation_df.loc[~validation_df["has_data"], "ticker"].tolist(),
     }
-    (ROOT / "outputs" / "tables" / "price_summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+    (ROOT / "outputs" / "tables" / "price_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("Saved price outputs through %s", summary["max_date"])
 
 

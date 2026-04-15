@@ -158,3 +158,34 @@
 2026-03-23 21:40:28,660 ERROR No data for 300014.SZ
 2026-03-23 21:40:28,727 WARNING Ticker FSLR returned empty data
 2026-03-23 21:40:28,727 ERROR No data for FSLR
+2026-04-15 21:48:02,619 INFO Downloading 36 unique tickers
+2026-04-15 21:48:33,032 WARNING Ticker ^TNX returned empty data
+2026-04-15 21:48:33,034 ERROR No data for ^TNX
+2026-04-15 21:49:03,039 WARNING Ticker ^FVX returned empty data
+2026-04-15 21:49:03,040 ERROR No data for ^FVX
+2026-04-15 21:49:33,055 WARNING Ticker TLT returned empty data
+2026-04-15 21:49:33,055 ERROR No data for TLT
+2026-04-15 21:50:03,071 WARNING Ticker CNY=X returned empty data
+2026-04-15 21:50:03,072 ERROR No data for CNY=X
+2026-04-15 21:50:12,581 INFO Downloading 36 unique tickers
+2026-04-15 21:50:33,075 WARNING Ticker CNH=X returned empty data
+2026-04-15 21:50:33,075 ERROR No data for CNH=X
+2026-04-15 21:50:42,700 WARNING Ticker ^TNX returned empty data
+2026-04-15 21:50:42,702 ERROR No data for ^TNX
+2026-04-15 21:51:03,080 WARNING Ticker HKD=X returned empty data
+2026-04-15 21:51:03,081 ERROR No data for HKD=X
+2026-04-15 21:51:12,706 WARNING Ticker ^FVX returned empty data
+2026-04-15 21:51:12,707 ERROR No data for ^FVX
+2026-04-15 21:51:32,377 WARNING Ticker TLT returned empty data
+2026-04-15 21:51:32,379 ERROR No data for TLT
+2026-04-15 21:51:33,089 WARNING Ticker ^HSI returned empty data
+2026-04-15 21:51:33,091 ERROR No data for ^HSI
+2026-04-15 21:51:45,220 WARNING Ticker CNH=X returned empty data
+2026-04-15 21:51:45,221 ERROR No data for CNH=X
+2026-04-15 21:52:03,099 WARNING Ticker HSTECH.HK returned empty data
+2026-04-15 21:53:36,583 INFO Downloading 36 unique tickers
+2026-04-15 21:54:06,687 WARNING Ticker ^TNX returned empty data
+2026-04-15 21:54:37,535 WARNING Ticker ^FVX returned empty data
+2026-04-15 21:54:41,440 WARNING Ticker CNH=X returned empty data
+2026-04-15 21:54:41,442 ERROR No data for CNH=X
+2026-04-15 21:54:56,941 INFO Saved price outputs through 2026-04-15

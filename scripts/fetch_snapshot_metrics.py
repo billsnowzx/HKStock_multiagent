@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -25,6 +26,13 @@ def load_config() -> dict:
     return yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
+def load_existing() -> pd.DataFrame | None:
+    if not OUT_PATH.exists():
+        return None
+    frame = pd.read_csv(OUT_PATH)
+    return frame if not frame.empty else None
+
+
 def collect_equities(config: dict) -> list[Equity]:
     rows: list[Equity] = []
     seen: set[str] = set()
@@ -36,14 +44,7 @@ def collect_equities(config: dict) -> list[Equity]:
                 if ticker in seen:
                     continue
                 seen.add(ticker)
-                rows.append(
-                    Equity(
-                        sector=sector_name,
-                        ticker=ticker,
-                        company=item["name"],
-                        market=item.get("market", ""),
-                    )
-                )
+                rows.append(Equity(sector=sector_name, ticker=ticker, company=item["name"], market=item.get("market", "")))
     return rows
 
 
@@ -74,25 +75,17 @@ def fmt_metric(info: dict) -> str:
     return ""
 
 
-def build_row(eq: Equity, as_of: str) -> dict:
-    ticker = yf.Ticker(eq.ticker)
-    info = ticker.get_info()
-    balance = ticker.balance_sheet
+def build_row(eq: Equity, as_of: str) -> dict | None:
+    try:
+        ticker = yf.Ticker(eq.ticker)
+        info = ticker.get_info()
+        balance = ticker.balance_sheet
+    except Exception:
+        return None
 
     assets = first_value(balance, ["Total Assets", "TotalAssets"])
-    liabilities = first_value(
-        balance,
-        [
-            "Total Liabilities Net Minority Interest",
-            "Total Liab",
-            "Total Liabilities",
-            "TotalLiabilitiesNetMinorityInterest",
-        ],
-    )
+    liabilities = first_value(balance, ["Total Liabilities Net Minority Interest", "Total Liab", "Total Liabilities", "TotalLiabilitiesNetMinorityInterest"])
     debt_to_asset = round(liabilities / assets * 100, 2) if assets and liabilities else None
-
-    revenue = info.get("totalRevenue")
-    net_income = info.get("netIncomeToCommon")
 
     return {
         "sector": eq.sector,
@@ -100,8 +93,8 @@ def build_row(eq: Equity, as_of: str) -> dict:
         "company": eq.company,
         "market": eq.market,
         "fiscal_period": str(info.get("mostRecentQuarter", "")) or as_of,
-        "revenue": revenue if revenue is not None else "",
-        "net_income": net_income if net_income is not None else "",
+        "revenue": info.get("totalRevenue") if info.get("totalRevenue") is not None else "",
+        "net_income": info.get("netIncomeToCommon") if info.get("netIncomeToCommon") is not None else "",
         "roe": pct_or_none(info.get("returnOnEquity")),
         "gross_margin": pct_or_none(info.get("grossMargins")),
         "debt_to_asset": debt_to_asset if debt_to_asset is not None else "",
@@ -122,7 +115,24 @@ def main() -> None:
     yf.set_tz_cache_location(str(cache_dir))
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-    rows = [build_row(eq, as_of) for eq in collect_equities(config)]
+    existing = load_existing()
+    equities = collect_equities(config)
+    rows: list[dict] = []
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = {pool.submit(build_row, eq, as_of): eq for eq in equities}
+        for future in as_completed(futures):
+            eq = futures[future]
+            row = future.result()
+            if row is None and existing is not None:
+                previous = existing[existing["ticker"] == eq.ticker]
+                if not previous.empty:
+                    row = previous.iloc[0].to_dict()
+                    row["source_date"] = as_of
+                    row["as_of"] = as_of
+            if row is not None:
+                rows.append(row)
+
     pd.DataFrame(rows).to_csv(OUT_PATH, index=False, encoding="utf-8-sig")
     print(f"Wrote {OUT_PATH}")
 
