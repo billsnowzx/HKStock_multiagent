@@ -3,7 +3,6 @@
 ^FVX,美国5年期国债收益率,^FVX,True,True,True
 TLT,美国长久期国债ETF,TLT,True,True,True
 CNY=X,美元兑在岸人民币,CNY=X,True,True,True
-CNH=X,美元兑离岸人民币,CNH=X,False,False,False
 HKD=X,美元兑港元,HKD=X,True,True,True
 ^HSI,恒生指数,^HSI,True,True,True
 HSTECH.HK,恒生科技指数,HSTECH.HK,True,False,False
