@@ -2,15 +2,12 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
-from pathlib import Path
 
 import pandas as pd
 import yfinance as yf
-import yaml
+from _schemas import write_validated
+from _util import ROOT, archive_file, configure_logging, load_config, retry_yf, setup_yfinance_cache
 
-
-ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = ROOT / "config" / "research_scope.yaml"
 OUT_PATH = ROOT / "data" / "curated" / "fundamentals.csv"
 
 
@@ -20,10 +17,6 @@ class Equity:
     ticker: str
     company: str
     market: str
-
-
-def load_config() -> dict:
-    return yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
 def load_existing() -> pd.DataFrame | None:
@@ -59,33 +52,42 @@ def first_value(frame: pd.DataFrame, labels: list[str]) -> float | None:
     return None
 
 
-def pct_or_none(value: float | None) -> float | None:
+def as_pct(value: float | None) -> float | None:
+    """yfinance returns ROE / margins as a fraction (0.23 = 23%). Convert to percent unconditionally."""
     if value is None:
         return None
-    return round(value * 100, 2) if abs(value) <= 1 else round(value, 2)
+    return round(float(value) * 100, 2)
 
 
-def fmt_metric(info: dict) -> str:
-    ebitda = info.get("enterpriseToEbitda")
-    sales = info.get("enterpriseToRevenue")
-    if ebitda:
-        return f"EV/EBITDA {ebitda:.2f}x"
-    if sales:
-        return f"EV/Sales {sales:.2f}x"
-    return ""
+def as_round(value: float | None, ndigits: int = 2) -> float | None:
+    if value is None:
+        return None
+    try:
+        return round(float(value), ndigits)
+    except (TypeError, ValueError):
+        return None
+
+
+@retry_yf
+def _yf_fetch(ticker_symbol: str) -> tuple[dict, pd.DataFrame]:
+    ticker = yf.Ticker(ticker_symbol)
+    return ticker.get_info(), ticker.balance_sheet
 
 
 def build_row(eq: Equity, as_of: str) -> dict | None:
     try:
-        ticker = yf.Ticker(eq.ticker)
-        info = ticker.get_info()
-        balance = ticker.balance_sheet
+        info, balance = _yf_fetch(eq.ticker)
     except Exception:
         return None
 
     assets = first_value(balance, ["Total Assets", "TotalAssets"])
-    liabilities = first_value(balance, ["Total Liabilities Net Minority Interest", "Total Liab", "Total Liabilities", "TotalLiabilitiesNetMinorityInterest"])
+    liabilities = first_value(
+        balance,
+        ["Total Liabilities Net Minority Interest", "Total Liab", "Total Liabilities", "TotalLiabilitiesNetMinorityInterest"],
+    )
     debt_to_asset = round(liabilities / assets * 100, 2) if assets and liabilities else None
+
+    pe = info.get("trailingPE") or info.get("forwardPE")
 
     return {
         "sector": eq.sector,
@@ -93,14 +95,15 @@ def build_row(eq: Equity, as_of: str) -> dict | None:
         "company": eq.company,
         "market": eq.market,
         "fiscal_period": str(info.get("mostRecentQuarter", "")) or as_of,
-        "revenue": info.get("totalRevenue") if info.get("totalRevenue") is not None else "",
-        "net_income": info.get("netIncomeToCommon") if info.get("netIncomeToCommon") is not None else "",
-        "roe": pct_or_none(info.get("returnOnEquity")),
-        "gross_margin": pct_or_none(info.get("grossMargins")),
-        "debt_to_asset": debt_to_asset if debt_to_asset is not None else "",
-        "pe": round(info["trailingPE"], 2) if info.get("trailingPE") else (round(info["forwardPE"], 2) if info.get("forwardPE") else ""),
-        "ev_metric": fmt_metric(info),
-        "pb": round(info["priceToBook"], 2) if info.get("priceToBook") else "",
+        "revenue": info.get("totalRevenue"),
+        "net_income": info.get("netIncomeToCommon"),
+        "roe": as_pct(info.get("returnOnEquity")),
+        "gross_margin": as_pct(info.get("grossMargins")),
+        "debt_to_asset": debt_to_asset,
+        "pe": as_round(pe),
+        "pb": as_round(info.get("priceToBook")),
+        "ev_ebitda": as_round(info.get("enterpriseToEbitda")),
+        "ev_sales": as_round(info.get("enterpriseToRevenue")),
         "source_url": f"https://finance.yahoo.com/quote/{eq.ticker}",
         "source_date": as_of,
         "as_of": as_of,
@@ -109,10 +112,9 @@ def build_row(eq: Equity, as_of: str) -> dict | None:
 
 def main() -> None:
     config = load_config()
+    logger = configure_logging("fetch_snapshot_metrics")
     as_of = str(config["as_of_date"])
-    cache_dir = ROOT / ".cache" / "yfinance"
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    yf.set_tz_cache_location(str(cache_dir))
+    setup_yfinance_cache()
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     existing = load_existing()
@@ -133,8 +135,9 @@ def main() -> None:
             if row is not None:
                 rows.append(row)
 
-    pd.DataFrame(rows).to_csv(OUT_PATH, index=False, encoding="utf-8-sig")
-    print(f"Wrote {OUT_PATH}")
+    write_validated(pd.DataFrame(rows), "fundamentals", OUT_PATH, logger=logger, na_rep="")
+    archive_file(as_of, OUT_PATH)
+    logger.info("Wrote %s", OUT_PATH)
 
 
 if __name__ == "__main__":

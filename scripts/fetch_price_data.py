@@ -1,19 +1,13 @@
 from __future__ import annotations
 
-import csv
 import json
 import logging
+from collections.abc import Iterable
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Iterable
 
 import pandas as pd
-import yfinance as yf
-import yaml
-
-
-ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = ROOT / "config" / "research_scope.yaml"
+from _providers import fetch_history
+from _util import ROOT, archive_file, configure_logging, load_config, setup_yfinance_cache
 
 
 @dataclass(frozen=True)
@@ -23,34 +17,12 @@ class Instrument:
     group: str
 
 
-def load_config(path: Path) -> dict:
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
-
-
 def ensure_dirs() -> None:
     for directory in [
         ROOT / "data" / "raw",
-        ROOT / "outputs" / "logs",
         ROOT / "outputs" / "tables",
     ]:
         directory.mkdir(parents=True, exist_ok=True)
-
-
-def configure_logging() -> logging.Logger:
-    ensure_dirs()
-    logger = logging.getLogger("fetch_price_data")
-    logger.setLevel(logging.INFO)
-    logger.handlers.clear()
-
-    formatter = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
-    file_handler = logging.FileHandler(ROOT / "outputs" / "logs" / "fetch_price_data.log", encoding="utf-8")
-    file_handler.setFormatter(formatter)
-    logger.addHandler(file_handler)
-
-    stream_handler = logging.StreamHandler()
-    stream_handler.setFormatter(formatter)
-    logger.addHandler(stream_handler)
-    return logger
 
 
 def collect_instruments(config: dict) -> list[Instrument]:
@@ -84,35 +56,45 @@ def load_existing_prices() -> pd.DataFrame | None:
     return frame.set_index("Date").sort_index()
 
 
-def download_single(ticker: str, start_date: str, price_field: str) -> pd.DataFrame:
-    history = yf.Ticker(ticker).history(start=start_date, auto_adjust=False, actions=False)
+def download_single(
+    ticker: str, start_date: str, price_field: str, logger: logging.Logger
+) -> tuple[pd.DataFrame, str | None, str | None]:
+    history, provider = fetch_history(ticker, start_date, logger=logger)
     if history.empty:
-        return history
+        return history, None, provider
     field = price_field if price_field in history.columns else "Close"
     data = history[[field]].rename(columns={field: "close"})
     data.index = pd.to_datetime(data.index).tz_localize(None)
-    return data
+    return data, field, provider
 
 
-def download_latest(ticker: str, config: dict, logger: logging.Logger, start_date: str) -> tuple[str, pd.DataFrame]:
+def download_latest(
+    ticker: str, config: dict, logger: logging.Logger, start_date: str
+) -> tuple[str, pd.DataFrame, str | None, str | None]:
     fallback_map = config["data"].get("benchmark_fallbacks", {})
+    requested_field = config["data"]["price_field"]
     candidates = [ticker] + fallback_map.get(ticker, [])
     for candidate in candidates:
         try:
-            data = download_single(candidate, start_date=start_date, price_field=config["data"]["price_field"])
+            data, field_used, provider = download_single(
+                candidate, start_date=start_date, price_field=requested_field, logger=logger
+            )
         except Exception as exc:
             logger.warning("Ticker %s failed with %s", candidate, exc)
             continue
         if not data.empty:
             if candidate != ticker:
                 logger.warning("Ticker %s empty, replaced with fallback %s", ticker, candidate)
-            return candidate, data
+            if field_used and field_used != requested_field:
+                logger.warning(
+                    "Ticker %s missing %s, falling back to %s", candidate, requested_field, field_used
+                )
+            return candidate, data, field_used, provider
         logger.warning("Ticker %s returned empty data", candidate)
-    return ticker, pd.DataFrame()
+    return ticker, pd.DataFrame(), None, None
 
 
-def validate_periods(series: pd.Series, periods: Iterable[str]) -> dict[str, bool]:
-    lookback = {"1y": 252, "3y": 756}
+def validate_periods(series: pd.Series, periods: Iterable[str], lookback: dict[str, int]) -> dict[str, bool]:
     result: dict[str, bool] = {}
     clean = series.dropna()
     for period in periods:
@@ -121,12 +103,10 @@ def validate_periods(series: pd.Series, periods: Iterable[str]) -> dict[str, boo
 
 
 def main() -> None:
-    config = load_config(CONFIG_PATH)
-    logger = configure_logging()
-
-    cache_dir = ROOT / ".cache" / "yfinance"
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    yf.set_tz_cache_location(str(cache_dir))
+    ensure_dirs()
+    config = load_config()
+    logger = configure_logging("fetch_price_data")
+    setup_yfinance_cache()
 
     instruments = collect_instruments(config)
     existing = load_existing_prices()
@@ -136,11 +116,22 @@ def main() -> None:
 
     logger.info("Downloading %s unique tickers", len(instruments))
 
-    last_date = existing.index.max() if existing is not None else None
-    start_date = (last_date + pd.Timedelta(days=1)).strftime("%Y-%m-%d") if last_date is not None else config["data"]["start_date"]
+    default_start = config["data"]["start_date"]
+    period_lookback = {"1y": config["trading_days"]["one_year"], "3y": config["trading_days"]["three_year"]}
+
+    def per_ticker_start(ticker: str) -> str:
+        if existing is None or ticker not in existing.columns:
+            return default_start
+        series = existing[ticker].dropna()
+        if series.empty:
+            return default_start
+        return (series.index.max() + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
 
     for instrument in instruments:
-        actual_ticker, data = download_latest(instrument.ticker, config, logger, start_date=start_date)
+        ticker_start = per_ticker_start(instrument.ticker)
+        actual_ticker, data, field_used, provider = download_latest(
+            instrument.ticker, config, logger, start_date=ticker_start
+        )
         metadata_rows.append(
             {
                 "requested_ticker": instrument.ticker,
@@ -148,6 +139,8 @@ def main() -> None:
                 "label": instrument.label,
                 "group": instrument.group,
                 "is_fallback": actual_ticker != instrument.ticker,
+                "price_field_used": field_used or "",
+                "provider": provider or "",
             }
         )
 
@@ -178,7 +171,7 @@ def main() -> None:
 
         renamed = merged.rename(columns={"close": instrument.ticker})
         frames.append(renamed)
-        period_checks = validate_periods(renamed[instrument.ticker], config["data"]["periods"])
+        period_checks = validate_periods(renamed[instrument.ticker], config["data"]["periods"], period_lookback)
         validation_rows.append(
             {
                 "ticker": instrument.ticker,
@@ -195,11 +188,17 @@ def main() -> None:
     prices = pd.concat(frames, axis=1).sort_index()
     returns = prices.pct_change(fill_method=None)
 
-    prices.to_csv(ROOT / "data" / "raw" / "prices_daily.csv", encoding="utf-8-sig")
-    returns.to_csv(ROOT / "data" / "raw" / "returns_daily.csv", encoding="utf-8-sig")
-    pd.DataFrame(metadata_rows).to_csv(ROOT / "data" / "raw" / "ticker_metadata.csv", index=False, encoding="utf-8-sig")
+    prices_path = ROOT / "data" / "raw" / "prices_daily.csv"
+    returns_path = ROOT / "data" / "raw" / "returns_daily.csv"
+    metadata_path = ROOT / "data" / "raw" / "ticker_metadata.csv"
+    validation_path = ROOT / "outputs" / "tables" / "price_validation.csv"
+    summary_path = ROOT / "outputs" / "tables" / "price_summary.json"
+
+    prices.to_csv(prices_path, encoding="utf-8-sig")
+    returns.to_csv(returns_path, encoding="utf-8-sig")
+    pd.DataFrame(metadata_rows).to_csv(metadata_path, index=False, encoding="utf-8-sig")
     validation_df = pd.DataFrame(validation_rows)
-    validation_df.to_csv(ROOT / "outputs" / "tables" / "price_validation.csv", index=False, encoding="utf-8-sig")
+    validation_df.to_csv(validation_path, index=False, encoding="utf-8-sig")
     summary = {
         "rows": int(prices.shape[0]),
         "columns": int(prices.shape[1]),
@@ -207,7 +206,11 @@ def main() -> None:
         "max_date": prices.index.max().strftime("%Y-%m-%d"),
         "missing_tickers": validation_df.loc[~validation_df["has_data"], "ticker"].tolist(),
     }
-    (ROOT / "outputs" / "tables" / "price_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    as_of = str(config["as_of_date"])
+    for p in (prices_path, returns_path, metadata_path, validation_path, summary_path):
+        archive_file(as_of, p)
     logger.info("Saved price outputs through %s", summary["max_date"])
 
 

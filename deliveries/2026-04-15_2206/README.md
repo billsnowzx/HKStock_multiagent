@@ -19,7 +19,7 @@ This repository contains a Chinese research package for a Hong Kong-focused smal
 - `data/curated/references.csv` - source list and citations
 - `data/processed/income_trends_sector_index.csv` - sector trend index
 - `data/processed/chart_summary.csv` - return / volatility / relative performance summary
-- `output/charts/` - generated charts
+- `charts/` - generated charts
 
 ## Scripts
 

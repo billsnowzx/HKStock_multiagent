@@ -85,7 +85,7 @@ The representative stocks were:
 - `scripts/*.py`: data collection and chart generation
 - `data/curated/*.csv`: audited metrics and references
 - `data/processed/*.csv`: derived trend tables and chart summaries
-- `output/charts/*.png`: rendered charts
+- `outputs/charts/*.png`: rendered charts
 
 ## Validation
 
