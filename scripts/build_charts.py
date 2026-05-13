@@ -6,18 +6,12 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
-import yaml
+from _schemas import write_validated
+from _util import ROOT, archive_dir, archive_file, configure_logging, load_config
 
-
-ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = ROOT / "config" / "research_scope.yaml"
 PRICE_PATH = ROOT / "data" / "raw" / "prices_daily.csv"
-CHART_DIR = ROOT / "output" / "charts"
+CHART_DIR = ROOT / "outputs" / "charts"
 SUMMARY_PATH = ROOT / "data" / "processed" / "chart_summary.csv"
-
-
-def load_config() -> dict:
-    return yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
 def load_prices() -> pd.DataFrame:
@@ -62,7 +56,8 @@ def build_macro(scope: dict, prices: pd.DataFrame) -> None:
     equity = normalize(macro[[c for c in ["^HSI", "HSTECH.HK", "^GSPC", "^NDX", "000300.SS"] if c in macro.columns]].dropna(how="all"))
     save_line_chart(equity, "港股/美股/A股指数三年归一化走势", CHART_DIR / "macro_equity_normalized_3y.png", "Index = 100")
 
-    fx = macro[[c for c in ["CNY=X", "HKD=X", "^TNX", "^FVX"] if c in macro.columns]].tail(252)
+    one_year = scope["trading_days"]["one_year"]
+    fx = macro[[c for c in ["CNY=X", "HKD=X", "^TNX", "^FVX"] if c in macro.columns]].tail(one_year)
     save_line_chart(fx.dropna(how="all"), "美元、人民币与美债收益率近一年走势", CHART_DIR / "macro_fx_rates_1y.png", "Level")
 
     corr_cols = [c for c in ["^HSI", "^GSPC", "000300.SS", "^NDX", "SOXX", "KWEB", "LIT"] if c in prices.columns]
@@ -73,6 +68,8 @@ def build_macro(scope: dict, prices: pd.DataFrame) -> None:
 def build_sectors(scope: dict, prices: pd.DataFrame) -> pd.DataFrame:
     rows: list[dict] = []
     vol_window = scope["chart_windows"]["rolling_vol_window"]
+    one_year = scope["trading_days"]["one_year"]
+    three_year = scope["trading_days"]["three_year"]
     for sector in scope["sectors"]:
         benchmark = sector["benchmark"]["ticker"]
         core = [item["ticker"] for item in sector["core_stocks"] if item["ticker"] in prices.columns]
@@ -87,9 +84,9 @@ def build_sectors(scope: dict, prices: pd.DataFrame) -> pd.DataFrame:
             "Index = 100",
         )
 
-        vol = prices[[benchmark, *core]].pct_change(fill_method=None).rolling(vol_window).std() * math.sqrt(252)
+        vol = prices[[benchmark, *core]].pct_change(fill_method=None).rolling(vol_window).std() * math.sqrt(one_year)
         save_line_chart(
-            vol.dropna(how="all").tail(252),
+            vol.dropna(how="all").tail(one_year),
             f"{sector['name']} {vol_window}日滚动年化波动率",
             CHART_DIR / f"{sector['key']}_volatility_1y.png",
             "Volatility",
@@ -99,20 +96,20 @@ def build_sectors(scope: dict, prices: pd.DataFrame) -> pd.DataFrame:
             ticker = item["ticker"]
             if ticker not in prices.columns:
                 continue
-            relative = prices[ticker].dropna() / prices[benchmark].dropna()
-            relative = relative.dropna()
-            if relative.empty:
+            pair = prices[[ticker, benchmark]].dropna(how="any")
+            if pair.empty:
                 continue
+            relative = pair[ticker] / pair[benchmark]
             rel_df = normalize(relative.to_frame(name=ticker))
             save_line_chart(
-                rel_df.tail(252),
+                rel_df.tail(one_year),
                 f"{item['name']}相对{sector['benchmark']['label']}近一年表现",
                 CHART_DIR / f"{sector['key']}_{ticker.replace('.', '_')}_relative_1y.png",
                 "Relative Index = 100",
             )
 
-            p1 = prices[[ticker]].dropna().tail(253)
-            p3 = prices[[ticker]].dropna().tail(757)
+            p1 = prices[[ticker]].dropna().tail(one_year + 1)
+            p3 = prices[[ticker]].dropna().tail(three_year + 1)
             rows.append(
                 {
                     "sector": sector["name"],
@@ -120,7 +117,7 @@ def build_sectors(scope: dict, prices: pd.DataFrame) -> pd.DataFrame:
                     "benchmark": benchmark,
                     "return_1y": round(float(p1.iloc[-1, 0] / p1.iloc[0, 0] - 1), 4) if len(p1) > 1 else "",
                     "return_3y": round(float(p3.iloc[-1, 0] / p3.iloc[0, 0] - 1), 4) if len(p3) > 1 else "",
-                    "volatility_1y": round(float(p1.iloc[:, 0].pct_change(fill_method=None).std() * math.sqrt(252)), 4) if len(p1) > 2 else "",
+                    "volatility_1y": round(float(p1.iloc[:, 0].pct_change(fill_method=None).std() * math.sqrt(one_year)), 4) if len(p1) > 2 else "",
                     "relative_latest": round(float(rel_df.iloc[-1, 0]), 2),
                 }
             )
@@ -128,6 +125,7 @@ def build_sectors(scope: dict, prices: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    logger = configure_logging("build_charts")
     sns.set_theme(style="whitegrid")
     plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
     plt.rcParams["axes.unicode_minus"] = False
@@ -138,9 +136,12 @@ def main() -> None:
     prices = load_prices()
     build_macro(scope, prices)
     summary = build_sectors(scope, prices)
-    summary.to_csv(SUMMARY_PATH, index=False, encoding="utf-8-sig")
-    print(f"Wrote charts to {CHART_DIR}")
-    print(f"Wrote summary to {SUMMARY_PATH}")
+    write_validated(summary, "chart_summary", SUMMARY_PATH, logger=logger)
+    as_of = str(scope["as_of_date"])
+    archive_dir(as_of, CHART_DIR)
+    archive_file(as_of, SUMMARY_PATH)
+    logger.info("Wrote charts to %s", CHART_DIR)
+    logger.info("Wrote summary to %s", SUMMARY_PATH)
 
 
 if __name__ == "__main__":

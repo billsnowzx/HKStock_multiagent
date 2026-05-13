@@ -189,3 +189,26 @@
 2026-04-15 21:54:41,440 WARNING Ticker CNH=X returned empty data
 2026-04-15 21:54:41,442 ERROR No data for CNH=X
 2026-04-15 21:54:56,941 INFO Saved price outputs through 2026-04-15
+2026-05-13 14:28:55,910 INFO Downloading 36 unique tickers
+2026-05-13 14:29:00,775 WARNING Ticker CNH=X returned empty data
+2026-05-13 14:29:00,776 ERROR No data for CNH=X
+2026-05-13 14:29:14,741 INFO Saved price outputs through 2026-05-13
+2026-05-13 14:33:35,384 INFO Downloading 35 unique tickers
+2026-05-13 14:33:37,913 WARNING Ticker CNY=X returned empty data
+2026-05-13 14:33:38,133 WARNING Ticker HKD=X returned empty data
+2026-05-13 14:33:38,735 WARNING Ticker ^HSI returned empty data
+2026-05-13 14:33:39,331 WARNING Ticker HSTECH.HK returned empty data
+2026-05-13 14:33:43,493 WARNING Ticker 3033.HK returned empty data
+2026-05-13 14:33:46,330 WARNING Ticker 000300.SS returned empty data
+2026-05-13 14:33:48,829 WARNING Ticker 000688.SS returned empty data
+2026-05-13 14:33:50,976 WARNING Ticker 588000.SS returned empty data
+2026-05-13 14:33:54,574 WARNING Ticker 0981.HK returned empty data
+2026-05-13 14:33:58,591 WARNING Ticker 1347.HK returned empty data
+2026-05-13 14:34:00,913 WARNING Ticker 688981.SS returned empty data
+2026-05-13 14:34:04,355 WARNING Ticker 0700.HK returned empty data
+2026-05-13 14:34:07,668 WARNING Ticker 9988.HK returned empty data
+2026-05-13 14:34:12,146 WARNING Ticker 300750.SZ returned empty data
+2026-05-13 14:34:15,169 WARNING Ticker 1211.HK returned empty data
+2026-05-13 14:34:17,546 WARNING Ticker 300274.SZ returned empty data
+2026-05-13 14:34:19,800 WARNING Ticker 300014.SZ returned empty data
+2026-05-13 14:34:20,256 INFO Saved price outputs through 2026-05-13

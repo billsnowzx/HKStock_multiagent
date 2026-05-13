@@ -19,7 +19,7 @@ This folder is the dated release bundle for the refreshed HK stock research pack
 - `podcast_3min.md` - 3-minute spoken summary
 - `refresh_summary.md` - one-page refresh summary
 - `data/` - raw, curated, and processed CSV outputs
-- `output/charts/` - rendered charts for the report
+- `charts/` - rendered charts for the report
 - `scripts/` - the reproducible data and chart pipeline
 - `config/research_scope.yaml` - single source of truth for the run
 

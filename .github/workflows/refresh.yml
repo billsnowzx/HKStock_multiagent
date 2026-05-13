@@ -1,0 +1,51 @@
+name: weekly-refresh
+
+on:
+  schedule:
+    # Sundays 22:00 UTC = Monday 06:00 HKT
+    - cron: "0 22 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run refresh_all
+        run: python scripts/refresh_all.py
+
+      - name: Open PR with refreshed artifacts
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "data: weekly refresh"
+          branch: refresh/weekly
+          delete-branch: true
+          title: "Weekly data refresh"
+          body: |
+            Automated refresh from `scripts/refresh_all.py`.
+
+            - Prices, fundamentals, income trends regenerated
+            - Charts redrawn
+            - Narratives re-rendered from templates
+          add-paths: |
+            data/**
+            outputs/**
+            report.md
+            ppt_outline.md
+            podcast_3min.md

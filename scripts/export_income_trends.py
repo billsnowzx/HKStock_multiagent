@@ -1,17 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 
 import pandas as pd
 import yfinance as yf
-import yaml
-
-
-ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = ROOT / "config" / "research_scope.yaml"
-DETAIL_PATH = ROOT / "data" / "processed" / "income_trends_detail.csv"
-AGG_PATH = ROOT / "data" / "processed" / "income_trends_sector_agg.csv"
+from _schemas import write_validated
+from _util import ROOT, archive_file, configure_logging, load_config, retry_yf, setup_yfinance_cache
 
 
 @dataclass(frozen=True)
@@ -19,10 +13,6 @@ class Equity:
     sector: str
     ticker: str
     company: str
-
-
-def load_config() -> dict:
-    return yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
 def collect_equities(config: dict) -> list[Equity]:
@@ -47,8 +37,16 @@ def pick_value(frame: pd.DataFrame, labels: list[str], column) -> float | None:
     return None
 
 
+@retry_yf
+def _yf_income_stmt(ticker_symbol: str) -> pd.DataFrame:
+    return yf.Ticker(ticker_symbol).income_stmt
+
+
 def fetch_rows(eq: Equity) -> list[dict]:
-    income = yf.Ticker(eq.ticker).income_stmt
+    try:
+        income = _yf_income_stmt(eq.ticker)
+    except Exception:
+        return []
     if income is None or income.empty:
         return []
 
@@ -76,27 +74,54 @@ def fetch_rows(eq: Equity) -> list[dict]:
 
 def main() -> None:
     config = load_config()
-    cache_dir = ROOT / ".cache" / "yfinance"
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    yf.set_tz_cache_location(str(cache_dir))
-    DETAIL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    logger = configure_logging("export_income_trends")
+    as_of = str(config["as_of_date"])
+    detail_path = ROOT / config["paths"]["income_trends_detail"]
+    index_path = ROOT / config["paths"]["income_trends_sector_index"]
+    setup_yfinance_cache()
+    detail_path.parent.mkdir(parents=True, exist_ok=True)
+    index_path.parent.mkdir(parents=True, exist_ok=True)
 
     detail_rows: list[dict] = []
     for eq in collect_equities(config):
         detail_rows.extend(fetch_rows(eq))
 
     detail = pd.DataFrame(detail_rows)
-    detail.to_csv(DETAIL_PATH, index=False, encoding="utf-8-sig")
+    write_validated(detail, "income_trends_detail", detail_path, logger=logger)
 
-    agg = (
-        detail.assign(revenue=pd.to_numeric(detail["revenue"], errors="coerce"), net_income=pd.to_numeric(detail["net_income"], errors="coerce"))
-        .groupby(["sector", "fiscal_year"], as_index=False)[["revenue", "net_income"]]
-        .sum(min_count=1)
-        .sort_values(["sector", "fiscal_year"])
+    numeric = detail.assign(
+        revenue=pd.to_numeric(detail["revenue"], errors="coerce"),
+        net_income=pd.to_numeric(detail["net_income"], errors="coerce"),
     )
-    agg.to_csv(AGG_PATH, index=False, encoding="utf-8-sig")
-    print(f"Wrote {DETAIL_PATH}")
-    print(f"Wrote {AGG_PATH}")
+    # Build per-company index in local currency (base year per company = first available year = 100),
+    # then take the median index across sample companies per sector / fiscal_year.
+    # This avoids cross-currency summation (see report.md methodology note).
+    indexed_parts: list[pd.DataFrame] = []
+    for _key, grp in numeric.sort_values("fiscal_year").groupby(["sector", "ticker"]):
+        grp = grp.dropna(subset=["revenue", "net_income"], how="all")
+        if grp.empty:
+            continue
+        base_rev = grp["revenue"].dropna().iloc[0] if grp["revenue"].notna().any() else None
+        base_ni = grp["net_income"].dropna().iloc[0] if grp["net_income"].notna().any() else None
+        part = grp[["sector", "ticker", "fiscal_year"]].copy()
+        part["revenue_index"] = grp["revenue"] / base_rev * 100 if base_rev else pd.NA
+        part["net_income_index"] = grp["net_income"] / base_ni * 100 if base_ni else pd.NA
+        indexed_parts.append(part)
+
+    if indexed_parts:
+        indexed = pd.concat(indexed_parts, ignore_index=True)
+        sector_index = (
+            indexed.groupby(["sector", "fiscal_year"], as_index=False)[["revenue_index", "net_income_index"]]
+            .median()
+            .sort_values(["sector", "fiscal_year"])
+        )
+    else:
+        sector_index = pd.DataFrame(columns=["sector", "fiscal_year", "revenue_index", "net_income_index"])
+    write_validated(sector_index, "income_trends_sector_index", index_path, logger=logger)
+    archive_file(as_of, detail_path)
+    archive_file(as_of, index_path)
+    logger.info("Wrote %s", detail_path)
+    logger.info("Wrote %s", index_path)
 
 
 if __name__ == "__main__":

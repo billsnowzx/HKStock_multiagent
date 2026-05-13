@@ -18,9 +18,9 @@
 - 利差仍是美元的核心支撑。即使美国已开始降息，其实际利率和增长韧性仍高于多数发达经济体�?- 人民币的更合理判断是 `区间稳定 + 双向波动`。中国政策继续偏宽，人民币难以出现趋势性大升值，但在外贸顺差、政策沟通和美元不再单边上行的背景下，也不支持显著贬值叙事�?- 港元由于联系汇率制度，资金成本更多体现为美元利率的映射，而非独立货币政策�?
 ### 1.3 港股 / 美股 / A 股：赔率与胜率分�?
 - `�?1 年`：标�?500 `+16.5%`、纳�?100 `+23.4%`、恒生指�?`+3.9%`、沪�?300 `+12.0%`�?- `�?3 年`：标�?500 `+66.6%`、纳�?100 `+92.9%`、恒生指�?`+18.8%`、沪�?300 `+7.9%`�?- 美股胜率最高，但估值也最贵，主导因子�?AI capex 与龙头盈利集中�?- 港股赔率最好，尤其是互联网和中国科技资产在政策边际稳定后弹性最大�?- A 股更像“政策与产业政策共振市场”，对宏观宽信用和主题催化更敏感�?
-![宏观权益走势](output/charts/macro_equity_normalized_3y.png)
+![宏观权益走势](charts/macro_equity_normalized_3y.png)
 
-![跨市场相关性](output/charts/macro_correlation_heatmap_1y.png)
+![跨市场相关性](charts/macro_correlation_heatmap_1y.png)
 
 ### 1.4 宏观到行业的传导
 
@@ -68,7 +68,7 @@
 | TSM | 35.1% | 59.9% | 31.2% | 32.8x | EV/EBITDA 2.5x |
 | 0981.HK | 3.3% | 21.9% | 35.2% | 98.5x | EV/EBITDA 107.7x |
 
-![AI 半导体三年相对表现](output/charts/ai_semis_relative_3y.png)
+![AI 半导体三年相对表现](charts/ai_semis_relative_3y.png)
 
 **结论**
 
@@ -101,7 +101,7 @@
 | 9988.HK | 8.2% | 40.8% | 39.6% | 21.7x | EV/EBITDA 16.7x |
 | META | 30.2% | 82.0% | 40.7% | 25.6x | EV/EBITDA 14.8x |
 
-![互联网平台三年相对表现](output/charts/china_internet_ai_relative_3y.png)
+![互联网平台三年相对表现](charts/china_internet_ai_relative_3y.png)
 
 **结论**
 
@@ -133,7 +133,7 @@
 | 1211.HK | 18.5% | 18.1% | 74.6% | 64.4x | EV/EBITDA 7.9x |
 | TSLA | 4.9% | 18.0% | 39.9% | 357.0x | EV/EBITDA 128.7x |
 
-![新能源与储能三年相对表现](output/charts/new_energy_storage_relative_3y.png)
+![新能源与储能三年相对表现](charts/new_energy_storage_relative_3y.png)
 
 **结论**
 

@@ -1,9 +1,0 @@
-{
-  "rows": 856,
-  "columns": 35,
-  "min_date": "2023-01-02",
-  "max_date": "2026-04-15",
-  "missing_tickers": [
-    "CNH=X"
-  ]
-}
